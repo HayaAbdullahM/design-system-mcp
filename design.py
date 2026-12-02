@@ -16,3 +16,26 @@ def validate_design(component: str, variant: str, color_token: str, spacing_toke
     if color_token not in TOKENS['colors']: errors.append('Unknown color token')
     if spacing_token not in TOKENS['spacing']: errors.append('Unknown spacing token')
     return {'valid': not errors, 'errors': errors}
+
+
+def check_contrast(foreground: str, background: str) -> dict:
+    """Check WCAG contrast between two registered color tokens."""
+    colors = TOKENS['colors']
+    def luminance(name):
+        if name not in colors:
+            raise ValueError('Unknown color token: ' + name)
+        value = colors[name].lstrip('#')
+        channels = [int(value[i:i+2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return sum(c * w for c, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+    a, b = sorted([luminance(foreground), luminance(background)])
+    ratio = (b + 0.05) / (a + 0.05)
+    return {'ratio': round(ratio, 2), 'aa_normal': ratio >= 4.5, 'aa_large': ratio >= 3, 'aaa_normal': ratio >= 7}
+
+def suggest_spacing(pixels: float) -> dict:
+    """Find the closest registered spacing token for a nonnegative size."""
+    import math
+    if not math.isfinite(pixels) or pixels < 0:
+        raise ValueError('Expected a finite nonnegative size')
+    name, value = min(TOKENS['spacing'].items(), key=lambda pair: abs(pair[1] - pixels))
+    return {'token': name, 'pixels': value, 'difference': abs(value - pixels)}
