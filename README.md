@@ -33,3 +33,15 @@ Prototype with synthetic data. No Figma integration or remote hosting yet.
 
 - `check_contrast(foreground, background)` — calculates WCAG contrast ratio and text contrast thresholds for registered color tokens. This is not a complete accessibility audit.
 - `suggest_spacing(pixels)` — recommends the closest registered spacing token.
+
+## Custom design tokens
+
+Copy `tokens.example.json` and customize the colors, spacing and typography objects. Colors must be six-digit hex values; spacing and typography values must be finite nonnegative numbers. All three categories must be nonempty.
+
+```bash
+DESIGN_TOKENS_FILE=/absolute/path/to/tokens.json python server.py
+```
+
+For an MCP client, set `DESIGN_TOKENS_FILE` in its server environment configuration. Only the operator-selected file is loaded at startup; MCP tools cannot request arbitrary file paths. Without this setting, the built-in demo tokens are used. This is a simple JSON schema, not full DTCG or Figma Variables compatibility.
+
+Automated tests: [GitHub Actions](https://github.com/HayaAbdullahM/design-system-mcp/actions).
