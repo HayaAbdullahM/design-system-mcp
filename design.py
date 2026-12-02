@@ -1,4 +1,32 @@
+import json
+import math
+import os
+import re
+from pathlib import Path
+
+def load_tokens(path):
+    """Load a trusted, operator-selected JSON file at startup."""
+    with Path(path).open(encoding='utf-8') as source:
+        data = json.load(source)
+    if not isinstance(data, dict) or set(data) != {'colors', 'spacing', 'typography'}:
+        raise ValueError('Expected colors, spacing and typography categories')
+    for category, values in data.items():
+        if not isinstance(values, dict) or not values:
+            raise ValueError(f'{category} must be a nonempty object')
+        for name, value in values.items():
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('Invalid token name')
+            if category == 'colors':
+                if not isinstance(value, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', value):
+                    raise ValueError(f'Invalid hex color: {name}')
+            elif type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError(f'Invalid numeric token: {name}')
+    return data
+
 TOKENS = {'colors': {'primary': '#7C3AED', 'surface': '#FFFFFF', 'text': '#171717'}, 'spacing': {'sm': 8, 'md': 16, 'lg': 24}, 'typography': {'body': 16, 'heading': 24}}
+if os.environ.get('DESIGN_TOKENS_FILE'):
+    TOKENS = load_tokens(os.environ['DESIGN_TOKENS_FILE'])
+
 COMPONENTS = {'button': ['primary', 'secondary'], 'input': ['default', 'error'], 'card': ['default']}
 
 def get_design_tokens(category: str = 'all') -> dict:
