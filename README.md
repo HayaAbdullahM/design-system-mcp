@@ -28,3 +28,8 @@ python -m unittest -v
 ```
 
 Prototype with synthetic data. No Figma integration or remote hosting yet.
+
+## Additional tools
+
+- `check_contrast(foreground, background)` — calculates WCAG contrast ratio and text contrast thresholds for registered color tokens. This is not a complete accessibility audit.
+- `suggest_spacing(pixels)` — recommends the closest registered spacing token.
